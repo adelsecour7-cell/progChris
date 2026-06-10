@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Programme Street Lifting — 12 Semaines</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f8f7f4; color: #1a1a1a; font-size: 14px; }
+
+  .top-bar { background: #1a1a1a; color: #fff; padding: 18px 24px; display: flex; align-items: center; gap: 14px; }
+  .top-bar h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.3px; }
+  .top-bar span { font-size: 12px; color: #888; }
+  .logo-dot { width: 10px; height: 10px; background: #F4A261; border-radius: 50%; flex-shrink: 0; }
+
+  .nav { background: #fff; border-bottom: 1px solid #e8e6e0; padding: 0 24px; display: flex; gap: 0; overflow-x: auto; }
+  .nav-btn { padding: 12px 16px; font-size: 12px; font-weight: 500; border: none; background: none; cursor: pointer; color: #888; border-bottom: 2px solid transparent; white-space: nowrap; transition: color 0.15s; }
+  .nav-btn:hover { color: #1a1a1a; }
+  .nav-btn.active { color: #F4A261; border-bottom-color: #F4A261; }
+  .nav-btn.decharge { color: #a0522d; }
+  .nav-btn.decharge.active { color: #c47a3a; border-bottom-color: #c47a3a; }
+
+  .page { display: none; padding: 24px; max-width: 960px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  .week-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+  .week-title { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; color: #1a1a1a; }
+  .week-sub { font-size: 13px; color: #888; margin-top: 4px; }
+  .bloc-badge { font-size: 11px; padding: 4px 12px; border-radius: 999px; background: #F4A261; color: #fff; font-weight: 600; letter-spacing: 0.04em; align-self: flex-start; }
+  .bloc-badge.decharge { background: #e8d5c0; color: #8B4513; }
+
+  .sessions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-bottom: 20px; }
+
+  .session-card { background: #fff; border: 1px solid #e8e6e0; border-radius: 12px; overflow: hidden; }
+  .session-card.focus { border-color: #F4A261; }
+  .session-card.rest { border-color: #e8e6e0; background: #fafaf8; }
+  .s-head { padding: 12px 16px; border-bottom: 1px solid #f0ede8; display: flex; align-items: center; justify-content: space-between; }
+  .s-day { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #aaa; }
+  .s-name { font-size: 13px; font-weight: 600; color: #1a1a1a; margin-top: 2px; }
+  .s-tag { font-size: 10px; padding: 3px 8px; border-radius: 999px; background: #F4A261; color: #fff; font-weight: 600; }
+  .s-tag.lower { background: #4a90d9; }
+  .s-tag.plio { background: #7b68ee; }
+  .s-tag.home { background: #5cb85c; }
+  .s-tag.rest-tag { background: #e0ddd8; color: #888; }
+
+  .s-body { padding: 12px 16px; }
+  .exercice-row { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; border-bottom: 1px solid #f5f3f0; }
+  .exercice-row:last-child { border-bottom: none; }
+  .ex-num { width: 20px; height: 20px; border-radius: 50%; background: #f0ede8; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #888; flex-shrink: 0; margin-top: 1px; }
+  .ex-num.main { background: #F4A261; color: #fff; }
+  .ex-info { flex: 1; }
+  .ex-name { font-size: 13px; font-weight: 600; color: #1a1a1a; }
+  .ex-sets { font-size: 12px; color: #F4A261; font-weight: 700; margin-top: 1px; }
+  .ex-sets.blue { color: #4a90d9; }
+  .ex-sets.purple { color: #7b68ee; }
+  .ex-sets.green { color: #5cb85c; }
+  .ex-note { font-size: 11px; color: #aaa; margin-top: 1px; line-height: 1.4; }
+
+  .week-note { background: #fdf6ee; border: 1px solid #f0d9b5; border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; font-size: 12px; color: #8B4513; line-height: 1.6; }
+  .week-note strong { font-weight: 600; }
+
+  .decharge-card { background: #fdf6ee; border: 1px solid #f0d9b5; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+  .decharge-card h3 { font-size: 14px; font-weight: 600; color: #8B4513; margin-bottom: 8px; }
+  .decharge-card p { font-size: 12px; color: #a07040; line-height: 1.6; }
+
+  .footer-note { font-size: 11px; color: #bbb; text-align: center; padding: 20px; }
+
+  .progress-bar-wrap { margin-bottom: 20px; }
+  .progress-bar-bg { height: 4px; background: #e8e6e0; border-radius: 2px; }
+  .progress-bar-fill { height: 4px; background: #F4A261; border-radius: 2px; transition: width 0.3s; }
+  .progress-label { font-size: 11px; color: #aaa; margin-bottom: 4px; }
+
+  .rest-card { background: #fafaf8; border: 1px dashed #ddd; border-radius: 12px; padding: 20px 16px; text-align: center; color: #bbb; font-size: 13px; }
+  .rest-card .ri { font-size: 22px; margin-bottom: 6px; }
+
+  @media (max-width: 600px) {
+    .sessions-grid { grid-template-columns: 1fr; }
+    .page { padding: 16px; }
+    .top-bar { padding: 14px 16px; }
+    .nav { padding: 0 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="logo-dot"></div>
+  <div>
+    <h1>Programme Street Lifting</h1>
+    <span>12 semaines · Dips · Tractions · Force · Sèche</span>
+  </div>
+</div>
+
+<div class="nav" id="nav">
+  <!-- generated by JS -->
+</div>
+
+<div id="pages">
+  <!-- generated by JS -->
+</div>
+
+<div class="footer-note">Créé avec Claude · Pawly / Ekko Digital</div>
+
+<script>
+const WEEKS = [
+  // BLOC 1 — Semaines 1-4
+  {
+    num: 1, bloc: 1, decharge: false,
+    note: "Semaine de mise en place. Priorité à la technique sur tous les exercices. Ne pas chercher les maximums, s'installer dans les mouvements.",
+    sessions: [
+      {
+        day: "Lundi", name: "Upper A — Dips", tag: "upper", focus: true,
+        exos: [
+          { main: true, name: "Dips poids du corps", sets: "4×8", note: "Descente contrôlée, amplitude complète" },
+          { main: false, name: "Dips négatifs lents", sets: "3×5", note: "Descente 5 secondes, remonter avec saut" },
+          { main: false, name: "Développé incliné haltères", sets: "3×10", note: "Poids léger, placement épaules" },
+          { main: false, name: "Triceps poulie haute", sets: "3×15", note: "" },
+          { main: false, name: "Élévations latérales", sets: "3×15", note: "" },
+          { main: false, name: "Planche + dead bug", sets: "3×30s / 3×8", note: "Gainage finisher" },
+        ]
+      },
+      {
+        day: "Mercredi", name: "Lower — Squat", tag: "lower", focus: false,
+        exos: [
+          { main: true, name: "Back squat", sets: "4×6 @ 60kg", note: "Focus profondeur et placement genoux" },
+          { main: false, name: "Back squat volume", sets: "3×8 @ 52kg", note: "" },
+          { main: false, name: "Romanian deadlift", sets: "3×10", note: "Barre légère, dos plat" },
+          { main: false, name: "Fentes bulgares haltères", sets: "3×10/jambe", note: "" },
+          { main: false, name: "Leg curl machine", sets: "3×12", note: "" },
+          { main: false, name: "Mollets debout", sets: "4×15", note: "" },
+        ]
+      },
+      {
+        day: "Vendredi", name: "Upper B — Tractions", tag: "upper", focus: true,
+        exos: [
+          { main: true, name: "Tractions GTG", sets: "6×3", note: "Ne jamais aller à l'échec — repos 90 sec" },
+          { main: false, name: "Tractions négatifs", sets: "3×5", note: "Descente 5 secondes, saut pour remonter" },
+          { main: false, name: "Tractions assistées bande", sets: "3×8", note: "Bande forte" },
+          { main: false, name: "Rowing haltère unilatéral", sets: "3×10/côté", note: "" },
+          { main: false, name: "Tirage poulie haute", sets: "3×12", note: "" },
+          { main: false, name: "Face pull câble", sets: "3×15", note: "Santé épaule" },
+        ]
+      },
+      {
+        day: "Samedi", name: "Plio / Détente", tag: "plio", focus: false,
+        exos: [
+          { main: true, name: "Squat jump", sets: "4×5", note: "Hauteur max, atterrissage souple" },
+          { main: true, name: "Box jump (50cm)", sets: "4×4", note: "Descendre en step, pas en saut" },
+          { main: false, name: "Broad jump", sets: "3×4", note: "" },
+          { main: false, name: "Traction explosive", sets: "4×3", note: "Phase montante max vitesse" },
+          { main: false, name: "Muscle-up négatif assisté", sets: "3×3", note: "Bande forte + saut au-dessus de la barre" },
+        ]
+      },
+      {
+        day: "Dimanche (bonus)", name: "Abdos maison", tag: "home", focus: false,
+        exos: [
+          { main: false, name: "Hollow body hold", sets: "4×25 sec", note: "" },
+          { main: false, name: "Planche RKC", sets: "3×20 sec", note: "Tout contracter, serrer poings" },
+          { main: false, name: "Dragon flag négatif", sets: "4×5", note: "Si pas possible : L-sit progression" },
+          { main: false, name: "V-up", sets: "3×12", note: "" },
+          { main: false, name: "Russian twist leste", sets: "3×15/côté", note: "Bouteille d'eau" },
+          { main: false, name: "Mountain climbers", sets: "3×20 sec", note: "" },
+        ]
+      },
+    ]
+  },
+  {
+    num: 2, bloc: 1, decharge: false,
+    note: "+1 rep sur les dips et tractions vs semaine 1. Introduire la créatine si ce n'est pas encore fait.",
+    sessions: [
+      {
+        day: "Lundi", name: "Upper A — Dips", tag: "upper", focus: true,
+        exos: [
+          { main: true, name: "Dips poids du corps", sets: "4×9", note: "1 rep de plus que S1" },
+          { main: false, name: "Dips négatifs lents", sets: "3×5", note: "Descente 5 secondes" },
+          { main: false, name: "Développé incliné haltères", sets: "3×11", note: "" },
+          { main: false, name: "Triceps poulie haute", sets: "3×15", note: "" },
+          { main: false, name: "Élévations latérales", sets: "3×15", note: "" },
+          { main: false, name: "Planche + dead bug", sets: "3×35s / 3×8", note: "" },
+        ]
+      },
+      {
+        day: "Mercredi", name: "Lower — Squat", tag: "lower", focus: false,
+        exos: [
+          { main: true, name: "Back squat", sets: "4×6 @ 62.5kg", note: "+2.5kg vs S1" },
+          { main: false, name: "Back squat volume", sets: "3×8 @ 52kg", note: "" },
+          { main: false, name: "Romanian deadlift", sets: "3×10", note: "Légère augmentation charge si ok" },
+          { main: false, name: "Fentes bulgares haltères", sets: "3×10/jambe", note: "" },
+          { main: false, name: "Leg curl machine", sets: "3×12", note: "" },
+          { main: false, name: "Mollets debout", sets: "4×15", note: "" },
+        ]
+      },
+      {
+        day: "Vendredi", name: "Upper B — Tractions", tag: "upper", focus: true,
+        exos: [
+          { main: true, name: "Tractions GTG", sets: "6×3", note: "Même volume, améliorer qualité mouvement" },
+          { main: false, name: "Tractions négatifs", sets: "3×5", note: "Descente 5 secondes" },
+          { main: false, name: "Tractions assistées bande", sets: "3×9", note: "" },
+          { main: false, name: "Rowing haltère unilatéral", sets: "3×10/côté", note: "" },
+          { main: false, name: "Tirage poulie haute", sets: "3×12", note: "" },
+          { main: false, name: "Face pull câble + Curl biceps", sets: "3×15 / 3×12", note: "" },
+        ]
+      },
+      {
+        day: "Samedi", name: "Plio / Détente", tag: "plio", focus: false,
+        exos: [
+          { main: true, name: "Squat jump", sets: "4×5", note: "" },
+          { main: true, name: "Box jump (50cm)", sets: "4×4", note: "" },
+          { main: false, name: "Depth jump", sets: "3×4", note: "Descente boîte + rebond immédiat, contact sol minimum" },
+          { main: false, name: "Traction explosive", sets: "4×3", note: "" },
+          { main: false, name: "Muscle-up négatif assisté", sets: "3×3", note: "" },
+        ]
+      },
+      {
+        day: "Dimanche (bonus)", name: "Abdos maison", tag: "home", focus: false,
+        exos: [
+          { main: false, name: "Hollow body hold", sets: "4×30 sec", note: "" },
+          { main: false, name: "Planche RKC", sets: "3×25 sec", note: "" },
+          { main: false, name: "Dragon flag négatif", sets: "4×5", note: "" },
+          { main: false, name: "V-up", sets: "3×12", note: "" },
+          { main: false, name: "Russian twist lesté", sets: "3×15/côté", note: "" },
+          { main: false, name: "Mountain climbers + burpee", sets: "3×20s / 3×8", note: "" },
+        ]
+      },
+    ]
+  },
+  {
+    num: 3, bloc: 1, decharge: false,
+    note: "Semaine de charge max du bloc 1. Pousser les séries à fond (RPE 8-9). On vise 4×10 dips propres cette semaine.",
+    sessions: [
+      {
+        day: "Lundi", name: "Upper A — Dips", tag: "upper", focus: true,
+        exos: [
+          { main: true, name: "Dips poids du corps", sets: "4×10", note: "Objectif du bloc — 4x10 propres" },
+          { main: false, name: "Dips négatifs lents", sets: "3×6", note: "Descente 5 secondes" },
+          { main: false, name: "Développé incliné haltères", sets: "3×12", note: "Augmenter le poids si possible" },
+          { main: false, name: "Push-up pieds surélevés", sets: "3×15", note: "Nouveau — triceps + pec haut" },
+          { main: false, name: "Triceps poulie haute", sets: "3×15", note: "" },
+          { main: false, name: "Élévations latérales", sets: "3×15", note: "" },
+          { main: false, name: "Planche + dead bug", sets: "4×40s / 3×10", note: "" },
+        ]
+      },
+      {
+        day: "Mercredi", name: "Lower — Squat", tag: "lower", focus: false,
+        exos: [
+          { main: true, name: "Back squat", sets: "4×5 @ 65kg", note: "+2.5kg vs S2" },
+          { main: false, name: "Back squat volume", sets: "3×8 @ 55kg", note: "" },
+          { main: false, name: "Romanian deadlift", sets: "3×10", note: "" },
+          { main: false, name: "Leg press amplitude haute", sets: "3×12", note: "Nouveau exercice cette semaine" },
+          { main: false, name: "Fentes bulgares haltères", sets: "3×10/jambe", note: "" },
+          { main: false, name: "Leg curl machine + Mollets", sets: "3×12 / 4×15", note: "" },
+        ]
+      },
+      {
+        day: "Vendredi", name: "Upper B — Tractions", tag: "upper", focus: true,
+        exos: [
+          { main: true, name: "Tractions GTG", sets: "6×4", note: "+1 rep par série vs S1/S2" },
+          { main: false, name: "Tractions négatifs", sets: "3×5", note: "Descente 5 secondes" },
+          { main: false, name: "Tractions assistées bande", sets: "3×10", note: "Amplitude complète" },
+          { main: false, name: "Rowing haltère unilatéral", sets: "3×10/côté", note: "Augmenter le poids" },
+          { main: false, name: "Tirage poulie haute", sets: "3×12", note: "" },
+          { main: false, name: "Face pull + Curl biceps", sets: "3×15 / 3×12", note: "" },
+        ]
+      },
+      {
+        day: "Samedi", name: "Plio / Détente", tag: "plio", focus: false,
+        exos: [
+          { main: true, name: "Squat jump", sets: "4×6", note: "+1 rep vs S1/S2" },
+          { main: true, name: "Box jump (55cm)", sets: "4×5", note: "Boîte légèrement plus haute" },
+          { main: false, name: "Depth jump", sets: "3×4", note: "" },
+          { main: false, name: "Traction explosive", sets: "4×4", note: "" },
+          { main: false, name: "Banded muscle-up drill", sets: "3×3", note: "Bande sous les pieds" },
+        ]
+      },
+      {
+        day: "Dimanche (bonus)", name: "Abdos maison", tag: "home", focus: false,
+        exos: [
+          { main: false, name: "Hollow body hold", sets: "4×35 sec", note: "" },
+          { main: false, name: "Planche RKC", sets: "3×30 sec", note: "" },
+          { main: false, name: "Dragon flag négatif", sets: "4×6", note: "" },
+          { main: false, name: "V-up", sets: "3×15", note: "" },
+          { main: false, name: "Planche latérale + élévation hanche", sets: "3×10/côté", note: "Nouveau" },
+          { main: false, name: "Burpee avec saut", sets: "3×8", note: "" },
+        ]
+      },
+    ]
+  },
+  {
+    num: 4, bloc: 1, decharge: true,
+    note: "SEMAINE DE DÉCHARGE — Réduire le volume de 40%. Maintenir les charges. Laisser le corps récupérer pour mieux progresser au bloc 2.",
+    sessions: [
+      {
+        day: "Lundi", name: "Upper A — Dips (allégé)", tag: "upper", focus: true,
+        exos: [
+          { main: true, name: "Dips poids du corps", sets: "3×7", note: "–30% volume, même intensité" },
+          { main: false, name: "Développé incliné haltères", sets: "2×10", note: "" },
+          { main: false, name: "Triceps poulie haute", sets: "2×12", note: "" },
+          { main: false, name: "Planche", sets: "2×30 sec", note: "" },
+        ]
+      },
+      {
+        day: "Mercredi", name: "Lower — Squat (allégé)", tag: "lower", focus: false,
+        exos: [
+          { main: true, name: "Back squat", sets: "3×5 @ 65kg", note: "Maintenir la charge, réduire les séries" },
+          { main: false, name: "Romanian deadlift", sets: "2×8", note: "" },
+          { main: false, name: "Fentes bulgares", sets: "2×8/jambe", note: "" },
+          { main: false, name: "Mollets", sets: "3×15", note: "" },
+        ]
+      },
+      {
+        day: "Vendredi", name: "Upper B — Tractions (allégé)", tag: "upper", focus: true,
+        exos: [
+          { main: true, name: "Tractions GTG", sets: "4×3", note: "Volume réduit — ne pas forcer" },
+          { main: false, name: "Tractions négatifs", sets: "2×5", note: "" },
+          { main: false, name: "Rowing haltère", sets: "2×10/côté", note: "" },
+          { main: false, name: "Face pull", sets: "2×15", note: "" },
+        ]
+      },
+      {
+        day: "Samedi", name: "Récupération active", tag: "rest", focus: false,
+        exos: [
+          { main: false, name: "Marche / vélo léger", sets: "30 min", note: "Pas de séance plio cette semaine" },
+          { main: false, name: "Étirements doux", sets: "15 min", note: "Pectoraux, dorsaux, quadriceps" },
+        ]
+      },
+    ]
+  },
+
+  // BLOC 2 — Semaines 5-8
+  {
+    num: 5, bloc: 2, decharge: false,
+    note: "Début bloc 2. Dips : intro du lesté si 4×10 PdC acquis. Tractions : on passe à 5×5 PdC. Squat à 65kg.",
+    sessions: [
+      {
+        day: "Lundi", name: "Upper A — Dips", tag: "upper", focus: true,
+        exos: [
+          { main: true, name: "Dips lesté 5kg", sets: "3×5", note: "1ère intro lesté — technique avant tout" },
+          { main: true, name: "Dips poids du corps", sets: "3×max", note: "Après le lesté — viser 3×12+" },
+          { main: false, name: "Développé incliné haltères", sets: "4×10", note: "Augmenter le poids de 2.5kg vs bloc 1" },
+          { main: false, name: "Push-up pieds surélevés", sets: "3×15", note: "" },
+          { main: false, name: "Triceps poulie haute", sets: "3×15", note: "" },
+          { main: false, name: "Planche RKC + dead bug", sets: "3×30s / 3×10", note: "" },
+        ]
+      },
+      {
+        day: "Mercredi", name: "Lower — Squat", tag: "lower", focus: false,
+        exos: [
+          { main: true, name: "Back squat", sets: "4×5 @ 65kg", note: "Reprise après décharge — idem fin bloc 1" },
+          { main: false, name: "Back squat volume", sets: "3×8 @ 55kg", note: "" },
+          { main: false, name: "Romanian deadlift", sets: "3×10", note: "+2.5kg vs bloc 1" },
+          { main: false, name: "Leg press", sets: "3×12", note: "" },
+          { main: false, name: "Fentes bulgares + Leg curl", sets: "3×10 / 3×12", note: "" },
+          { main: false, name: "Mollets debout", sets: "4×15", note: "" },
+        ]
+      },
+      {
+        day: "Vendredi", name: "Upper B — Tractions", tag: "upper", focus: true,
+        exos: [
+          { main: true, name: "Tractions poids du corps", sets: "5×5", note: "Plus de GTG — séries classiques" },
+          { main: false, name: "Tractions négatifs", sets: "3×5", note: "Toujours au programme" },
+          { main: false, name: "Tractions assistées bande", sets: "3×10", note: "Bande plus légère si possible" },
+          { main: false, name: "Rowing haltère unilatéral", sets: "4×10/côté", note: "+1 série vs bloc 1" },
+          { main: false, name: "Tirage poulie haute + Face pull", sets: "3×12 / 3×15", note: "" },
+          { main: false, name: "Curl biceps", sets: "3×12", note: "" },
+        ]
+      },
+      {
+        day: "Samedi", name: "Plio / Détente", tag: "plio", focus: false,
+        exos: [
+          { main: true, name: "Squat jump", sets: "4×6", note: "" },
+          { main: true, name: "Box jump (60cm)", sets: "4×5", note: "Boîte plus haute" },
+          { main: false, name: "Depth jump", sets: "3×5", note: "+1 rep vs bloc 1" },
+          { main: false, name: "Traction explosive", sets: "4×4", note: "" },
+          { main: false, name: "Banded muscle-up drill", sets: "4×3", note: "+1 série" },
+        ]
+      },
+      {
+        day: "Dimanche (bonus)", name: "Abdos maison", tag: "home", focus: false,
+        exos: [
+          { main: false, name: "Hollow body hold", sets: "4×35 sec", note: "" },
+          { main: false, name: "Planche RKC", sets: "4×25 sec", note: "+1 série" },
+          { main: false, name: "Dragon flag négatif", sets: "4×6", note: "" },
+          { main: false, name: "V-up", sets: "3×15", note: "" },
+          { main: false, name: "Planche latérale + élévation hanche", sets: "3×12/côté", note: "" },
+          { main: false, name: "Burpee + mountain climbers", sets: "3×8 / 3×20s", note: "" },
+        ]
+      },
+    ]
+  },
+  {
+    num: 6, bloc: 2, decharge: false,
+    note: "Progresser sur le lesté dips (+2.5kg). Tractions : viser 5×6. Squat +2.5kg.",
+    sessions: [
+      {
+        day: "Lundi", name: "Upper A — Dips", tag: "upper", focus: true,
+        exos: [
+          { main: true, name: "Dips lesté 7.5kg", sets: "3×5", note: "+2.5kg vs S5" },
+          { main: true, name: "Dips poids du corps", sets: "3×max", note: "RPE 8" },
+          { main: false, name: "Développé incliné haltères", sets: "4×10", note: "" },
+          { main: false, name: "Push-up pieds surélevés", sets: "3×15", note: "" },
+          { main: false, name: "Triceps poulie haute", sets: "3×15", note: "" },
+          { main: false, name: "Planche RKC + dead bug", sets: "3×35s / 3×10", note: "" },
+        ]
+      },
+      {
+        day: "Mercredi", name: "Lower — Squat", tag: "lower", focus: false,
+        exos: [
+          { main: true, name: "Back squat", sets: "4×5 @ 67.5kg", note: "+2.5kg" },
+          { main: false, name: "Back squat volume", sets: "3×8 @ 57kg", note: "" },
+          { main: false, name: "Romanian deadlift", sets: "3×10", note: "" },
+          { main: false, name: "Leg press", sets: "3×12", note: "" },
+          { main: false, name: "Fentes bulgares + Leg curl", sets: "3×10 / 3×12", note: "" },
+          { main: false, name: "Mollets debout", sets: "4×15", note: "" },
+        ]
+      },
+      {
+        day: "Vendredi", name: "Upper B — Tractions", tag: "upper", focus: true,
+        exos: [
+          { main: true, name: "Tractions poids du corps", sets: "5×6", note: "+1 rep par série" },
+          { main: false, name: "Tractions négatifs", sets: "3×5", note: "" },
+          { main: false, name: "Tractions assistées bande", sets: "3×10", note: "" },
+          { main: false, name: "Rowing haltère unilatéral", sets: "4×10/côté", note: "" },
+          { main: false, name: "Tirage poulie haute + Face pull", sets: "3×12 / 3×15", note: "" },
+          { main: false, name: "Curl biceps", sets: "3×12", note: "" },
+        ]
+      },
+      {
+        day: "Samedi", name: "Plio / Détente", tag: "plio", focus: false,
+        exos: [
+          { main: true, name: "Squat jump", sets: "4×6", note: "" },
+          { main: true, name: "Box jump (60cm)", sets: "4×5", note: "" },
+          { main: false, name: "Depth jump", sets: "3×5", note: "" },
+          { main: false, name: "Traction explosive", sets: "4×4", note: "" },
+          { main: false, name: "Jumping pull-up", sets: "3×5", note: "Nouveau — sensation passage au-dessus" },
+        ]
+      },
+      {
+        day: "Dimanche (bonus)", name: "Abdos maison", tag: "home", focus: false,
+        exos: [
+          { main: false, name: "Hollow body hold", sets: "4×40 sec", note: "" },
+          { main: false, name: "Planche RKC", sets: "4×30 sec", note: "" },
+          { main: false, name: "Dragon flag négatif", sets: "4×7", note: "" },
+          { main: false, name: "V-up", sets: "3×15", note: "" },
+          { main: false, name: "Planche latérale + élévation hanche", sets: "3×12/côté", note: "" },
+          { main: false, name: "Burpee + mountain climbers", sets: "3×10 / 3×25s", note: "" },
+        ]
+      },
+    ]
+  },
+  {
+    num: 7, bloc: 2, decharge: false,
+    note: "Semaine de charge max du bloc 2. Pousser fort. Tenter 5×7 tractions. Dips lesté 10kg si technique ok.",
+    sessions: [
+      {
+        day: "Lundi", name: "Upper A — Dips", tag: "upper", focus: true,
+        exos: [
+          { main: true, name: "Dips lesté 10kg", sets: "3×5", note: "Si technique irréprochable à 7.5kg" },
+          { main: true, name: "Dips poids du corps", sets: "4×max", note: "RPE 9 — pousser fort" },
+          { main: false, name: "Développé incliné haltères", sets: "4×10", note: "Charge max du bloc" },
+          { main: false, name: "Push-up pieds surélevés", sets: "3×15", note: "" },
+          { main: false, name: "Triceps poulie haute", sets: "4×15", note: "+1 série" },
+          { main: false, name: "Planche RKC + dead bug", sets: "4×35s / 3×10", note: "" },
+        ]
+      },
+      {
+        day: "Mercredi", name: "Lower — Squat", tag: "lower", focus: false,
+        exos: [
+          { main: true, name: "Back squat", sets: "4×4 @ 70kg", note: "Retour au 1RM initial" },
+          { main: false, name: "Back squat volume", sets: "3×8 @ 60kg", note: "" },
+          { main: false, name: "Romanian deadlift", sets: "3×10", note: "Charge max du bloc" },
+          { main: false, name: "Leg press", sets: "4×12", note: "+1 série" },
+          { main: false, name: "Fentes bulgares + Leg curl", sets: "3×12 / 3×15", note: "" },
+          { main: false, name: "Mollets debout", sets: "4×15", note: "" },
+        ]
+      },
+      {
+        day: "Vendredi", name: "Upper B — Tractions", tag: "upper", focus: true,
+        exos: [
+          { main: true, name: "Tractions poids du corps", sets: "5×7", note: "Max du bloc — fort RPE autorisé" },
+          { main: false, name: "Tractions lesté 2.5kg", sets: "3×4", note: "Intro lesté tractions" },
+          { main: false, name: "Tractions négatifs", sets: "3×5", note: "" },
+          { main: false, name: "Rowing haltère unilatéral", sets: "4×10/côté", note: "Charge max" },
+          { main: false, name: "Tirage poulie haute + Face pull", sets: "4×12 / 3×15", note: "" },
+          { main: false, name: "Curl biceps", sets: "3×12", note: "" },
+        ]
+      },
+      {
+        day: "Samedi", name: "Plio / Détente", tag: "plio", focus: false,
+        exos: [
+          { main: true, name: "Squat jump", sets: "5×6", note: "+1 série" },
+          { main: true, name: "Box jump (65cm)", sets: "4×5", note: "Boîte encore plus haute" },
+          { main: false, name: "Depth jump", sets: "4×5", note: "+1 série" },
+          { main: false, name: "Traction explosive", sets: "4×4", note: "" },
+          { main: false, name: "Banded muscle-up drill", sets: "4×4", note: "" },
+        ]
+      },
+      {
+        day: "Dimanche (bonus)", name: "Abdos maison", tag: "home", focus: false,
+        exos: [
+          { main: false, name: "Hollow body hold", sets: "4×45 sec", note: "" },
+          { main: false, name: "Planche RKC", sets: "4×35 sec", note: "" },
+          { main: false, name: "Dragon flag négatif", sets: "4×8", note: "" },
+          { main: false, name: "V-up", sets: "4×15", note: "" },
+          { main: false, name: "Planche latérale + élévation hanche", sets: "4×12/côté", note: "" },
+          { main: false, name: "Burpee + mountain climbers", sets: "3×10 / 3×30s", note: "" },
+        ]
+      },
+    ]
+  },
+  {
+    num: 8, bloc: 2, decharge: true,
+    note: "SEMAINE DE DÉCHARGE — 2e décharge. Volume réduit de 40%. Corps se répare et sera plus fort au bloc 3.",
+    sessions: [
+      {
+        day: "Lundi", name: "Upper A — Dips (allégé)", tag: "upper", focus: true,
+        exos: [
+          { main: true, name: "Dips lesté 7.5kg", sets: "2×5", note: "Charge réduite — forme parfaite" },
+          { main: false, name: "Dips PdC", sets: "2×8", note: "" },
+          { main: false, name: "Développé incliné haltères", sets: "2×10", note: "" },
+          { main: false, name: "Planche", sets: "2×30 sec", note: "" },
+        ]
+      },
+      {
+        day: "Mercredi", name: "Lower — Squat (allégé)", tag: "lower", focus: false,
+        exos: [
+          { main: true, name: "Back squat", sets: "3×4 @ 70kg", note: "Maintenir charge, réduire volume" },
+          { main: false, name: "Romanian deadlift", sets: "2×8", note: "" },
+          { main: false, name: "Fentes bulgares", sets: "2×8/jambe", note: "" },
+          { main: false, name: "Mollets", sets: "3×12", note: "" },
+        ]
+      },
+      {
+        day: "Vendredi", name: "Upper B — Tractions (allégé)", tag: "upper", focus: true,
+        exos: [
+          { main: true, name: "Tractions PdC", sets: "3×5", note: "Volume réduit" },
+          { main: false, name: "Tractions négatifs", sets: "2×5", note: "" },
+          { main: false, name: "Rowing haltère", sets: "2×10/côté", note: "" },
+          { main: false, name: "Face pull", sets: "2×15", note: "" },
+        ]
+      },
+      {
+        day: "Samedi", name: "Récupération active", tag: "rest", focus: false,
+        exos: [
+          { main: false, name: "Marche / footing léger", sets: "30 min", note: "" },
+          { main: false, name: "Mobilité épaules + hanches", sets: "15 min", note: "" },
+        ]
+      },
+    ]
+  },
+
+  // BLOC 3 — Semaines 9-12
+  {
+    num: 9, bloc: 3, decharge: false,
+    note: "Début bloc 3 — force spécifique. Dips : 4×8 à 10kg. Tractions : intro lesté 5kg. Squat : approche 1RM.",
+    sessions: [
+      {
+        day: "Lundi", name: "Upper A — Dips", tag: "upper", focus: true,
+        exos: [
+          { main: true, name: "Dips lesté 10kg", sets: "4×6", note: "Plus de séries vs bloc 2" },
+          { main: true, name: "Dips poids du corps", sets: "3×max", note: "Viser 3×14+" },
+          { main: false, name: "Développé incliné haltères", sets: "4×8", note: "Poids plus lourd, moins de reps" },
+          { main: false, name: "Push-up pieds surélevés", sets: "3×15", note: "" },
+          { main: false, name: "Triceps poulie haute", sets: "4×12", note: "" },
+          { main: false, name: "Gainage", sets: "4×40s", note: "" },
+        ]
+      },
+      {
+        day: "Mercredi", name: "Lower — Squat", tag: "lower", focus: false,
+        exos: [
+          { main: true, name: "Back squat", sets: "4×4 @ 70kg", note: "Consolidation 70kg avec volume" },
+          { main: false, name: "Back squat volume", sets: "3×6 @ 62kg", note: "" },
+          { main: false, name: "Romanian deadlift", sets: "3×8", note: "Moins de reps, plus lourd" },
+          { main: false, name: "Leg press", sets: "4×10", note: "" },
+          { main: false, name: "Fentes bulgares + Leg curl", sets: "3×12 / 3×12", note: "" },
+          { main: false, name: "Mollets debout", sets: "4×15", note: "" },
+        ]
+      },
+      {
+        day: "Vendredi", name: "Upper B — Tractions", tag: "upper", focus: true,
+        exos: [
+          { main: true, name: "Tractions lesté 5kg", sets: "4×4", note: "Introduction lesté tractions bloc 3" },
+          { main: true, name: "Tractions PdC", sets: "3×max", note: "Viser 3×8+" },
+          { main: false, name: "Tractions négatifs", sets: "3×5", note: "" },
+          { main: false, name: "Rowing haltère unilatéral", sets: "4×8", note: "Plus lourd" },
+          { main: false, name: "Tirage poulie haute + Face pull", sets: "4×10 / 3×15", note: "" },
+          { main: false, name: "Curl biceps", sets: "3×10", note: "" },
+        ]
+      },
+      {
+        day: "Samedi", name: "Plio / Détente", tag: "plio", focus: false,
+        exos: [
+          { main: true, name: "Squat jump", sets: "5×6", note: "" },
+          { main: true, name: "Box jump (65–70cm)", sets: "4×5", note: "" },
+          { main: false, name: "Depth jump", sets: "4×5", note: "" },
+          { main: false, name: "Traction explosive", sets: "5×4", note: "+1 série" },
+          { main: false, name: "Banded muscle-up drill complet", sets: "4×4", note: "Viser la continuité du mouvement" },
+        ]
+      },
+      {
+        day: "Dimanche (bonus)", name: "Abdos maison", tag: "home", focus: false,
+        exos: [
+          { main: false, name: "Hollow body hold", sets: "5×40 sec", note: "+1 série" },
+          { main: false, name: "Planche RKC", sets: "4×40 sec", note: "" },
+          { main: false, name: "Dragon flag négatif", sets: "4×8", note: "" },
+          { main: false, name: "V-up lesté", sets: "4×12", note: "Avec poids léger" },
+          { main: false, name: "Planche latérale + élévation hanche", sets: "4×12/côté", note: "" },
+          { main: false, name: "Burpee + mountain climbers", sets: "4×10 / 4×30s", note: "" },
+        ]
+      },
+    ]
+  },
+  {
+    num: 10, bloc: 3, decharge: false,
+    note: "Progresser sur tous les exercices clés. Dips lesté +2.5kg. Tractions lesté +2.5kg. Squat test 72.5kg.",
+    sessions: [
+      {
+        day: "Lundi", name: "Upper A — Dips", tag: "upper", focus: true,
+        exos: [
+          { main: true, name: "Dips lesté 12.5kg", sets: "4×6", note: "+2.5kg vs S9" },
+          { main: true, name: "Dips poids du corps", sets: "3×max", note: "RPE 9" },
+          { main: false, name: "Développé incliné haltères", sets: "4×8", note: "" },
+          { main: false, name: "Push-up pieds surélevés", sets: "4×15", note: "+1 série" },
+          { main: false, name: "Triceps poulie haute", sets: "4×12", note: "" },
+          { main: false, name: "Gainage", sets: "4×45s", note: "" },
+        ]
+      },
+      {
+        day: "Mercredi", name: "Lower — Squat", tag: "lower", focus: false,
+        exos: [
+          { main: true, name: "Back squat", sets: "4×3 @ 72.5kg", note: "Nouveau max — prudence sur la forme" },
+          { main: false, name: "Back squat volume", sets: "3×6 @ 62kg", note: "" },
+          { main: false, name: "Romanian deadlift", sets: "3×8", note: "" },
+          { main: false, name: "Leg press", sets: "4×10", note: "" },
+          { main: false, name: "Fentes bulgares + Leg curl", sets: "3×10 / 3×12", note: "" },
+          { main: false, name: "Mollets debout", sets: "4×15", note: "" },
+        ]
+      },
+      {
+        day: "Vendredi", name: "Upper B — Tractions", tag: "upper", focus: true,
+        exos: [
+          { main: true, name: "Tractions lesté 7.5kg", sets: "4×4", note: "+2.5kg vs S9" },
+          { main: true, name: "Tractions PdC", sets: "3×max", note: "Viser 3×9–10" },
+          { main: false, name: "Tractions négatifs", sets: "3×5", note: "" },
+          { main: false, name: "Rowing haltère + Tirage poulie", sets: "4×8 / 4×10", note: "" },
+          { main: false, name: "Face pull + Curl biceps", sets: "3×15 / 3×10", note: "" },
+        ]
+      },
+      {
+        day: "Samedi", name: "Plio / Détente", tag: "plio", focus: false,
+        exos: [
+          { main: true, name: "Squat jump", sets: "5×6", note: "" },
+          { main: true, name: "Box jump (70cm)", sets: "4×5", note: "" },
+          { main: false, name: "Depth jump", sets: "4×5", note: "" },
+          { main: false, name: "Traction explosive", sets: "5×4", note: "" },
+          { main: false, name: "Muscle-up drill bande légère", sets: "4×4", note: "Bande plus légère que S9" },
+        ]
+      },
+      {
+        day: "Dimanche (bonus)", name: "Abdos maison", tag: "home", focus: false,
+        exos: [
+          { main: false, name: "Hollow body hold", sets: "5×45 sec", note: "" },
+          { main: false, name: "Planche RKC", sets: "4×45 sec", note: "" },
+          { main: false, name: "Dragon flag négatif", sets: "5×8", note: "+1 série" },
+          { main: false, name: "V-up lesté", sets: "4×12", note: "" },
+          { main: false, name: "Planche latérale + élévation hanche", sets: "4×15/côté", note: "" },
+          { main: false, name: "Burpee + mountain climbers", sets: "4×12 / 4×30s", note: "" },
+        ]
+      },
+    ]
+  },
+  {
+    num: 11, bloc: 3, decharge: false,
+    note: "Avant-dernière semaine — charge max du programme. Tenter le muscle-up complet assisté. Dips lesté 15kg.",
+    sessions: [
+      {
+        day: "Lundi", name: "Upper A — Dips", tag: "upper", focus: true,
+        exos: [
+          { main: true, name: "Dips lesté 15kg", sets: "4×5", note: "Charge max du programme" },
+          { main: true, name: "Dips poids du corps", sets: "4×max", note: "RPE 9–10 — tout donner" },
+          { main: false, name: "Développé incliné haltères", sets: "4×8", note: "Charge max du bloc" },
+          { main: false, name: "Push-up pieds surélevés", sets: "4×15", note: "" },
+          { main: false, name: "Triceps poulie haute", sets: "4×12", note: "" },
+          { main: false, name: "Gainage", sets: "5×40s", note: "" },
+        ]
+      },
+      {
+        day: "Mercredi", name: "Lower — Squat", tag: "lower", focus: false,
+        exos: [
+          { main: true, name: "Back squat", sets: "3×3 @ 75kg", note: "Nouveau PR potentiel" },
+          { main: false, name: "Back squat volume", sets: "3×5 @ 65kg", note: "" },
+          { main: false, name: "Romanian deadlift", sets: "3×8", note: "Charge max" },
+          { main: false, name: "Leg press", sets: "4×10", note: "" },
+          { main: false, name: "Fentes bulgares + Leg curl", sets: "3×10 / 3×12", note: "" },
+          { main: false, name: "Mollets debout", sets: "4×15", note: "" },
+        ]
+      },
+      {
+        day: "Vendredi", name: "Upper B — Tractions", tag: "upper", focus: true,
+        exos: [
+          { main: true, name: "Tractions lesté 10kg", sets: "4×4", note: "+2.5kg vs S10" },
+          { main: true, name: "Tractions PdC", sets: "4×max", note: "Viser 4×10" },
+          { main: false, name: "Tractions négatifs", sets: "3×5", note: "" },
+          { main: false, name: "Rowing haltère + Tirage poulie", sets: "4×8 / 4×10", note: "" },
+          { main: false, name: "Face pull + Curl biceps", sets: "3×15 / 3×10", note: "" },
+        ]
+      },
+      {
+        day: "Samedi", name: "Plio / Muscle-up", tag: "plio", focus: false,
+        exos: [
+          { main: true, name: "Tentative muscle-up complet", sets: "3×1–2", note: "Bande très légère ou PdC — essayer !" },
+          { main: false, name: "Squat jump", sets: "5×6", note: "" },
+          { main: false, name: "Box jump (70–75cm)", sets: "5×5", note: "" },
+          { main: false, name: "Depth jump", sets: "4×5", note: "" },
+          { main: false, name: "Traction explosive max hauteur", sets: "5×4", note: "" },
+        ]
+      },
+      {
+        day: "Dimanche (bonus)", name: "Abdos maison", tag: "home", focus: false,
+        exos: [
+          { main: false, name: "Hollow body hold", sets: "5×50 sec", note: "" },
+          { main: false, name: "Planche RKC", sets: "5×40 sec", note: "" },
+          { main: false, name: "Dragon flag négatif", sets: "5×8", note: "" },
+          { main: false, name: "V-up lesté", sets: "4×15", note: "" },
+          { main: false, name: "Planche latérale + élévation hanche", sets: "4×15/côté", note: "" },
+          { main: false, name: "Burpee + mountain climbers", sets: "4×12 / 4×30s", note: "" },
+        ]
+      },
+    ]
+  },
+  {
+    num: 12, bloc: 3, decharge: true,
+    note: "SEMAINE DE BILAN — Décharge + tests finaux. Tester les nouvelles max. Comparer avec les valeurs de départ.",
+    sessions: [
+      {
+        day: "Lundi", name: "TEST — Dips max PdC", tag: "upper", focus: true,
+        exos: [
+          { main: true, name: "Dips poids du corps — TEST MAX", sets: "1 série à l'échec", note: "Objectif : 20+ reps vs 12 au départ" },
+          { main: true, name: "Dips lesté 10kg — TEST", sets: "1 série max reps", note: "" },
+          { main: false, name: "Développé incliné haltères", sets: "2×10 léger", note: "Récup uniquement" },
+        ]
+      },
+      {
+        day: "Mercredi", name: "TEST — Squat 1RM", tag: "lower", focus: false,
+        exos: [
+          { main: true, name: "Back squat — TEST 1RM", sets: "Monter jusqu'au max", note: "Objectif : 80–85kg vs 70kg départ" },
+          { main: false, name: "Back squat volume", sets: "2×5 @ 60kg", note: "Après le test" },
+        ]
+      },
+      {
+        day: "Vendredi", name: "TEST — Tractions max", tag: "upper", focus: true,
+        exos: [
+          { main: true, name: "Tractions PdC — TEST MAX", sets: "1 série à l'échec", note: "Objectif : 10+ reps vs 4 au départ" },
+          { main: true, name: "Tractions lesté 5kg — TEST", sets: "1 série max", note: "" },
+          { main: false, name: "Rowing haltère", sets: "2×10 léger", note: "" },
+        ]
+      },
+      {
+        day: "Samedi", name: "TEST — Muscle-up + plio", tag: "plio", focus: false,
+        exos: [
+          { main: true, name: "Muscle-up — TENTATIVE FULL", sets: "5 tentatives", note: "Objectif : 1er muscle-up complet !" },
+          { main: false, name: "Squat jump TEST hauteur", sets: "3×5", note: "Comparer avec semaine 1" },
+          { main: false, name: "Box jump", sets: "3×4", note: "" },
+        ]
+      },
+    ]
+  },
+];
+
+// Build nav
+const nav = document.getElementById('nav');
+const pages = document.getElementById('pages');
+
+WEEKS.forEach((w, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'nav-btn' + (w.decharge ? ' decharge' : '') + (i === 0 ? ' active' : '');
+  btn.textContent = `S${w.num}${w.decharge ? ' ↓' : ''}`;
+  btn.onclick = () => {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('page-' + i).classList.add('active');
+  };
+  nav.appendChild(btn);
+});
+
+// Nutrition tab
+const nutriBtn = document.createElement('button');
+nutriBtn.className = 'nav-btn nutri';
+nutriBtn.textContent = '🥗 Nutrition';
+nutriBtn.style.cssText = 'color:#2e7d32;font-weight:600;';
+nutriBtn.onclick = () => {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  nutriBtn.classList.add('active');
+  nutriBtn.style.cssText = 'color:#2e7d32;font-weight:600;border-bottom:2px solid #2e7d32;';
+  document.getElementById('page-nutri').classList.add('active');
+};
+nav.appendChild(nutriBtn);
+
+WEEKS.forEach((w, i) => {
+  const page = document.createElement('div');
+  page.id = 'page-' + i;
+  page.className = 'page' + (i === 0 ? ' active' : '');
+
+  const pct = Math.round((w.num / 12) * 100);
+
+  let html = `
+    <div class="progress-bar-wrap">
+      <div class="progress-label">Progression — semaine ${w.num}/12 · Bloc ${w.bloc}</div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+    </div>
+    <div class="week-header">
+      <div>
+        <div class="week-title">Semaine ${w.num}</div>
+        <div class="week-sub">Bloc ${w.bloc} · ${w.decharge ? 'Décharge' : 'Chargée'}</div>
+      </div>
+      <span class="bloc-badge${w.decharge ? ' decharge' : ''}">Bloc ${w.bloc}${w.decharge ? ' — DÉCHARGE' : ''}</span>
+    </div>
+    <div class="week-note">${w.note}</div>
+    <div class="sessions-grid">
+  `;
+
+  w.sessions.forEach(s => {
+    const tagMap = { upper: '', lower: 'blue', plio: 'purple', home: 'green', rest: 'rest-tag' };
+    const tagClass = tagMap[s.tag] || '';
+    const tagLabel = { upper: 'UPPER', lower: 'LOWER', plio: 'PLIO', home: 'MAISON', rest: 'REPOS' }[s.tag];
+
+    html += `
+      <div class="session-card${s.focus ? ' focus' : s.tag === 'rest' ? ' rest' : ''}">
+        <div class="s-head">
+          <div>
+            <div class="s-day">${s.day}</div>
+            <div class="s-name">${s.name}</div>
+          </div>
+          <span class="s-tag ${tagClass}">${tagLabel}</span>
+        </div>
+        <div class="s-body">
+    `;
+
+    s.exos.forEach((ex, idx) => {
+      const setColorClass = s.tag === 'lower' ? 'blue' : s.tag === 'plio' ? 'purple' : s.tag === 'home' ? 'green' : '';
+      html += `
+        <div class="exercice-row">
+          <div class="ex-num${ex.main ? ' main' : ''}">${idx + 1}</div>
+          <div class="ex-info">
+            <div class="ex-name">${ex.name}</div>
+            <div class="ex-sets${setColorClass ? ' ' + setColorClass : ''}">${ex.sets}</div>
+            ${ex.note ? `<div class="ex-note">${ex.note}</div>` : ''}
+          </div>
+        </div>
+      `;
+    });
+
+    html += `</div></div>`;
+  });
+
+  html += `</div>`;
+
+  if (w.decharge) {
+    html += `
+      <div class="decharge-card">
+        <h3>Pourquoi cette décharge ?</h3>
+        <p>La surcompensation se produit pendant les phases de repos, pas pendant l'entraînement. Réduire le volume 40% tout en maintenant l'intensité permet au corps de se réparer et de revenir plus fort. Ne pas sauter cette semaine même si tu te sens bien.</p>
+      </div>
+    `;
+  }
+
+  page.innerHTML = html;
+  pages.appendChild(page);
+});
+
+// Nutrition page
+const nutriPage = document.createElement('div');
+nutriPage.id = 'page-nutri';
+nutriPage.className = 'page';
+nutriPage.innerHTML = `
+<div style="max-width:860px">
+
+  <div class="week-header">
+    <div>
+      <div class="week-title">Nutrition</div>
+      <div class="week-sub">Guide complet · 12 semaines · Objectif 82kg → 78kg</div>
+    </div>
+    <span class="bloc-badge" style="background:#2e7d32">Sèche + Force</span>
+  </div>
+
+  <!-- Macros cards -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:20px">
+    <div style="background:#fff;border:1px solid #e8e6e0;border-radius:12px;padding:14px 16px;text-align:center">
+      <div style="font-size:11px;color:#aaa;margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em">Calories/jour</div>
+      <div style="font-size:26px;font-weight:700;color:#1a1a1a">2 300</div>
+      <div style="font-size:11px;color:#888">~–300 kcal déficit</div>
+    </div>
+    <div style="background:#fff;border:1px solid #e8e6e0;border-radius:12px;padding:14px 16px;text-align:center">
+      <div style="font-size:11px;color:#aaa;margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em">Protéines</div>
+      <div style="font-size:26px;font-weight:700;color:#F4A261">170g</div>
+      <div style="font-size:11px;color:#888">2.1g/kg · priorité #1</div>
+    </div>
+    <div style="background:#fff;border:1px solid #e8e6e0;border-radius:12px;padding:14px 16px;text-align:center">
+      <div style="font-size:11px;color:#aaa;margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em">Glucides</div>
+      <div style="font-size:26px;font-weight:700;color:#4a90d9">220g</div>
+      <div style="font-size:11px;color:#888">+30g jours d'entraîn.</div>
+    </div>
+    <div style="background:#fff;border:1px solid #e8e6e0;border-radius:12px;padding:14px 16px;text-align:center">
+      <div style="font-size:11px;color:#aaa;margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em">Lipides</div>
+      <div style="font-size:26px;font-weight:700;color:#7b68ee">85g</div>
+      <div style="font-size:11px;color:#888">min 1g/kg · testostérone</div>
+    </div>
+    <div style="background:#fff;border:1px solid #e8e6e0;border-radius:12px;padding:14px 16px;text-align:center">
+      <div style="font-size:11px;color:#aaa;margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em">Perte cible</div>
+      <div style="font-size:26px;font-weight:700;color:#2e7d32">400g</div>
+      <div style="font-size:11px;color:#888">par semaine · réaliste</div>
+    </div>
+    <div style="background:#fff;border:1px solid #e8e6e0;border-radius:12px;padding:14px 16px;text-align:center">
+      <div style="font-size:11px;color:#aaa;margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em">Hydratation</div>
+      <div style="font-size:26px;font-weight:700;color:#1a1a1a">3L</div>
+      <div style="font-size:11px;color:#888">+0.5L jours de séance</div>
+    </div>
+  </div>
+
+  <!-- Règle d'or -->
+  <div style="background:#fdf6ee;border:1px solid #f0d9b5;border-radius:12px;padding:14px 18px;margin-bottom:16px;font-size:13px;color:#8B4513;line-height:1.7">
+    <strong>Règle d'or :</strong> Les 170g de protéines sont non-négociables. C'est le seul chiffre à surveiller chaque jour. Sans ça, il va perdre du muscle en descendant à 78kg et ses tractions et dips vont stagner. Tout le reste est secondaire.
+  </div>
+
+  <!-- Timing -->
+  <div style="background:#fff;border:1px solid #e8e6e0;border-radius:12px;overflow:hidden;margin-bottom:16px">
+    <div style="padding:10px 16px;background:#f8f7f4;border-bottom:1px solid #f0ede8;font-size:13px;font-weight:600;color:#1a1a1a">⏱ Timing des repas — jours d'entraînement</div>
+    <div style="padding:4px 0">
+      <div style="display:flex;align-items:flex-start;gap:12px;padding:10px 16px;border-bottom:1px solid #f5f3f0">
+        <div style="min-width:64px;font-size:12px;font-weight:700;color:#F4A261">Réveil</div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:#1a1a1a">Petit-déjeuner protéiné</div>
+          <div style="font-size:12px;color:#888;margin-top:2px">4 œufs + fromage blanc 0% + flocons d'avoine — ~50g protéines</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:12px;padding:10px 16px;border-bottom:1px solid #f5f3f0">
+        <div style="min-width:64px;font-size:12px;font-weight:700;color:#F4A261">–1h séance</div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:#1a1a1a">Repas glucidique léger</div>
+          <div style="font-size:12px;color:#888;margin-top:2px">Riz / pâtes + protéine légère. Pas trop lourd, pas à jeun.</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:12px;padding:10px 16px;border-bottom:1px solid #f5f3f0">
+        <div style="min-width:64px;font-size:12px;font-weight:700;color:#F4A261">Post-séance</div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:#1a1a1a">Repas protéiné dans les 2h</div>
+          <div style="font-size:12px;color:#888;margin-top:2px">Poulet/poisson + légumes + glucides modérés. Fenêtre anabolique.</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:12px;padding:10px 16px">
+        <div style="min-width:64px;font-size:12px;font-weight:700;color:#F4A261">Soir</div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:#1a1a1a">Protéine lente avant coucher</div>
+          <div style="font-size:12px;color:#888;margin-top:2px">Fromage blanc, skyr, caséine — anti-catabolisme nocturne</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sources protéines -->
+  <div style="background:#fff;border:1px solid #e8e6e0;border-radius:12px;overflow:hidden;margin-bottom:16px">
+    <div style="padding:10px 16px;background:#f8f7f4;border-bottom:1px solid #f0ede8;font-size:13px;font-weight:600;color:#1a1a1a">🍗 Meilleures sources de protéines</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0">
+      ${[
+        ['Poulet / dinde', '31g/100g', 'Base quotidienne'],
+        ['Œufs entiers', '13g/100g', '6g par œuf — économique'],
+        ['Thon en boîte', '25g/100g', 'Pratique + rapide'],
+        ['Fromage blanc 0%', '8g/100g', 'Parfait au coucher'],
+        ['Skyr nature', '11g/100g', '+ satiété élevée'],
+        ['Protéine whey', '24g/dose', 'Si manque de protéines'],
+        ['Saumon', '20g/100g', '+oméga-3 → récup'],
+        ['Lentilles', '9g/100g', 'Fibres + végétal'],
+      ].map(([name, prot, note]) => `
+        <div style="padding:10px 16px;border-bottom:1px solid #f5f3f0;border-right:1px solid #f5f3f0">
+          <div style="font-size:13px;font-weight:600;color:#1a1a1a">${name}</div>
+          <div style="font-size:12px;color:#F4A261;font-weight:700;margin-top:1px">${prot}</div>
+          <div style="font-size:11px;color:#aaa;margin-top:1px">${note}</div>
+        </div>
+      `).join('')}
+    </div>
+  </div>
+
+  <!-- Exemple journée type -->
+  <div style="background:#fff;border:1px solid #e8e6e0;border-radius:12px;overflow:hidden;margin-bottom:16px">
+    <div style="padding:10px 16px;background:#f8f7f4;border-bottom:1px solid #f0ede8;font-size:13px;font-weight:600;color:#1a1a1a">📋 Exemple journée type — jour de séance (~2 300 kcal)</div>
+    <table style="width:100%;border-collapse:collapse;font-size:13px">
+      <tr style="background:#f8f7f4">
+        <th style="padding:8px 16px;text-align:left;font-weight:500;color:#888;font-size:12px;border-bottom:1px solid #f0ede8">Repas</th>
+        <th style="padding:8px 16px;text-align:left;font-weight:500;color:#888;font-size:12px;border-bottom:1px solid #f0ede8">Contenu</th>
+        <th style="padding:8px 16px;text-align:right;font-weight:500;color:#888;font-size:12px;border-bottom:1px solid #f0ede8">Protéines</th>
+        <th style="padding:8px 16px;text-align:right;font-weight:500;color:#888;font-size:12px;border-bottom:1px solid #f0ede8">Kcal</th>
+      </tr>
+      ${[
+        ['Petit-déj', '4 œufs brouillés + 80g flocons avoine + 200g fromage blanc 0%', '52g', '~600'],
+        ['Déjeuner', '150g poulet + 150g riz cuit + légumes + filet huile olive', '45g', '~550'],
+        ['Collation', '1 banane + 30g whey ou skyr 200g', '28g', '~280'],
+        ['Dîner', '150g saumon + patate douce 200g + brocolis', '35g', '~520'],
+        ['Coucher', '200g fromage blanc 0% ou 30g caséine', '18g', '~120'],
+        ['TOTAL', '', '~178g', '~2 070'],
+      ].map(([repas, contenu, prot, kcal], idx) => `
+        <tr style="${idx === 5 ? 'background:#fdf6ee;font-weight:600' : ''}">
+          <td style="padding:9px 16px;border-bottom:1px solid #f5f3f0;font-weight:600;color:#1a1a1a;white-space:nowrap">${repas}</td>
+          <td style="padding:9px 16px;border-bottom:1px solid #f5f3f0;color:#555;font-size:12px">${contenu}</td>
+          <td style="padding:9px 16px;border-bottom:1px solid #f5f3f0;text-align:right;color:#F4A261;font-weight:700">${prot}</td>
+          <td style="padding:9px 16px;border-bottom:1px solid #f5f3f0;text-align:right;color:#888">${kcal}</td>
+        </tr>
+      `).join('')}
+    </table>
+  </div>
+
+  <!-- Suppléments -->
+  <div style="background:#fff;border:1px solid #e8e6e0;border-radius:12px;overflow:hidden;margin-bottom:16px">
+    <div style="padding:10px 16px;background:#f8f7f4;border-bottom:1px solid #f0ede8;font-size:13px;font-weight:600;color:#1a1a1a">💊 Suppléments — par ordre de priorité</div>
+    <table style="width:100%;border-collapse:collapse;font-size:13px">
+      <tr style="background:#f8f7f4">
+        <th style="padding:8px 16px;text-align:left;font-weight:500;color:#888;font-size:12px;border-bottom:1px solid #f0ede8">Supplément</th>
+        <th style="padding:8px 16px;text-align:left;font-weight:500;color:#888;font-size:12px;border-bottom:1px solid #f0ede8">Dose</th>
+        <th style="padding:8px 16px;text-align:left;font-weight:500;color:#888;font-size:12px;border-bottom:1px solid #f0ede8">Quand</th>
+        <th style="padding:8px 16px;text-align:left;font-weight:500;color:#888;font-size:12px;border-bottom:1px solid #f0ede8">Pourquoi</th>
+      </tr>
+      ${[
+        ['🏆 Créatine monohydrate', '5g/j', 'Matin avec repas', 'Force +5-15% · prouvé scientifiquement · incontournable'],
+        ['🥛 Whey protéine', '1-2 doses/j si besoin', 'Post-séance ou collation', 'Atteindre les 170g/j facilement'],
+        ['☀️ Vitamine D3', '2000 UI/j', 'Matin avec matière grasse', 'Force + immunité · déficit fréquent en France'],
+        ['🌙 Magnésium bisglycinate', '300mg/j', 'Le soir avant coucher', 'Qualité du sommeil + récupération musculaire'],
+      ].map(([name, dose, quand, why]) => `
+        <tr>
+          <td style="padding:10px 16px;border-bottom:1px solid #f5f3f0;font-weight:600;color:#1a1a1a">${name}</td>
+          <td style="padding:10px 16px;border-bottom:1px solid #f5f3f0;color:#F4A261;font-weight:700;white-space:nowrap">${dose}</td>
+          <td style="padding:10px 16px;border-bottom:1px solid #f5f3f0;color:#555;font-size:12px">${quand}</td>
+          <td style="padding:10px 16px;border-bottom:1px solid #f5f3f0;color:#888;font-size:12px">${why}</td>
+        </tr>
+      `).join('')}
+    </table>
+  </div>
+
+  <!-- Jours de décharge -->
+  <div style="background:#fff;border:1px solid #e8e6e0;border-radius:12px;overflow:hidden;margin-bottom:16px">
+    <div style="padding:10px 16px;background:#f8f7f4;border-bottom:1px solid #f0ede8;font-size:13px;font-weight:600;color:#1a1a1a">📉 Jours de repos / décharge — adapter les calories</div>
+    <div style="padding:14px 16px;font-size:13px;color:#555;line-height:1.8">
+      Les jours sans séance (repos, semaine de décharge) : retirer environ <strong style="color:#1a1a1a">200–250 kcal de glucides</strong>. Garder exactement les mêmes protéines et lipides. Concrètement : supprimer le riz du déjeuner ou sauter les flocons d'avoine.<br><br>
+      <strong style="color:#1a1a1a">Ne jamais toucher aux protéines</strong> pour réduire les calories. C'est la pire erreur en période de sèche.
+    </div>
+  </div>
+
+  <!-- Checklist hebdo -->
+  <div style="background:#f0f7f0;border:1px solid #c8e6c9;border-radius:12px;padding:14px 18px;margin-bottom:16px">
+    <div style="font-size:13px;font-weight:600;color:#2e7d32;margin-bottom:10px">✅ Checklist hebdomadaire</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px;font-size:12px;color:#388e3c">
+      ${[
+        'Se peser le matin à jeun, même jour chaque semaine',
+        '170g+ de protéines chaque jour sans exception',
+        'Créatine 5g tous les jours (même les jours de repos)',
+        'Boire 3L d\'eau minimum',
+        '7–8h de sommeil (récupération = croissance)',
+        'Photo de suivi toutes les 2 semaines',
+      ].map(item => `<div style="display:flex;align-items:flex-start;gap:8px"><span style="color:#2e7d32;flex-shrink:0">✓</span>${item}</div>`).join('')}
+    </div>
+  </div>
+
+</div>
+`;
+pages.appendChild(nutriPage);
+</script>
+</body>
+</html>
